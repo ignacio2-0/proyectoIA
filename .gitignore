@@ -1,0 +1,21 @@
+# entornos locales
+.venv/
+.env
+.env.local
+
+# node / js (por si el agente elige JS/TS)
+node_modules/
+.npm/
+
+# IDEs / editor
+.vscode/
+.idea/
+.DS_Store
+
+# artefactos de build (rellenará el agente según stack)
+dist/
+build/
+.cache/
+
+# herramientas de IA / specs
+.specify/cache/
