@@ -1,0 +1,18 @@
+project:
+  name: travelguia
+  description: App de viajes de naturaleza con experiencias, rutas, eventos y recomendaciones personalizadas
+  version: 0.1.0
+
+integration:
+  type: claude
+
+specs:
+  - constitution.md
+  - specification.md
+  - architecture.md
+
+tasks:
+  directory: ./tasks
+
+docs:
+  directory: ./docs
