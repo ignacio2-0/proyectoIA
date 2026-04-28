@@ -3,6 +3,13 @@
 .env
 .env.local
 
+# python
+__pycache__/
+*.pyc
+
+# claude code (settings locales por usuario)
+.claude/settings.local.json
+
 # node / js (por si el agente elige JS/TS)
 node_modules/
 .npm/

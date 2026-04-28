@@ -1,0 +1,11 @@
+[project]
+name = "travelguia-mcp"
+version = "0.1.0"
+description = "MCP server (ejercicio didactico) del proyecto travelguia."
+requires-python = ">=3.10"
+dependencies = [
+    "fastmcp>=3.2.0",
+]
+
+[tool.uv]
+package = false
