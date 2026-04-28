@@ -1,51 +1,39 @@
 """Travelguia MCP server — ejercicio.
 
+Modos de ejecucion:
+    python server.py            # stdio (default, usado por Claude Code via .mcp.json)
+    python server.py --http     # streamable-http en :8765 + endpoints REST con CORS
 """
 
+import json
+import sys
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from pydantic import Field
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
 
 
 Dificultad = Literal["baja", "media", "alta"]
 
 
-CATALOGO: list[dict] = [
-    {
-        "id": "exp-001",
-        "titulo": "Sendero del Cares",
-        "zona": "Picos de Europa",
-        "dificultad": "media",
-        "duracion_h": 6,
-        "puntuacion": 4.7,
-    },
-    {
-        "id": "exp-002",
-        "titulo": "Travesia Pirineos en bici",
-        "zona": "Pirineos",
-        "dificultad": "alta",
-        "duracion_h": 30,
-        "puntuacion": 4.5,
-    },
-    {
-        "id": "exp-003",
-        "titulo": "Avistamiento de aves en Donana",
-        "zona": "Andalucia",
-        "dificultad": "baja",
-        "duracion_h": 4,
-        "puntuacion": 4.8,
-    },
-    {
-        "id": "exp-004",
-        "titulo": "Kayak en Costa Brava",
-        "zona": "Cataluna",
-        "dificultad": "media",
-        "duracion_h": 3,
-        "puntuacion": 4.4,
-    },
-]
+def _cargar_catalogo() -> list[dict]:
+    path = Path(__file__).parent / "data" / "experiencias.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+CATALOGO: list[dict] = _cargar_catalogo()
+
+
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "600",
+}
 
 
 mcp = FastMCP(
@@ -119,6 +107,67 @@ async def recomendar_ruta(
     return response.text
 
 
+# Heuristica de scoring para clientes sin sampling (web, REST, etc.).
+_KEYWORDS_DIFICULTAD = {
+    "baja": ["principiante", "facil", "familia", "tranquil", "relajad", "ninos", "niño", "iniciacion", "suave", "corto"],
+    "media": ["intermedio", "moderad", "medio", "habitual"],
+    "alta": ["avanzad", "experto", "exigent", "duro", "dificil", "tecnic", "fuerte"],
+}
+_KEYWORDS_TEMA = {
+    "ave": ["pajaro", "ave", "ornitolog", "aves"],
+    "mar": ["mar", "kayak", "playa", "snorkel", "agua", "costa"],
+    "monte": ["montana", "sendero", "senderismo", "caminar", "andar", "ruta", "pico"],
+    "estrella": ["estrella", "astronom", "noche", "cielo"],
+    "bici": ["bici", "ciclism", "btt"],
+    "barranco": ["barranc", "rapel", "canon"],
+    "volcan": ["volcan", "lava"],
+    "bosque": ["bosque", "arbol", "secuoy"],
+}
+
+
+def _score_experiencia(exp: dict, perfil: str) -> float:
+    p = perfil.lower()
+    score = 0.0
+    for level, kws in _KEYWORDS_DIFICULTAD.items():
+        if any(k in p for k in kws) and exp["dificultad"] == level:
+            score += 3
+    for tema, kws in _KEYWORDS_TEMA.items():
+        if any(k in p for k in kws):
+            blob = (exp["titulo"] + " " + exp["zona"] + " " + exp.get("descripcion", "")).lower()
+            if any(k in blob for k in kws) or tema in blob:
+                score += 2
+    if exp["zona"].lower() in p:
+        score += 4
+    score += exp["puntuacion"] * 0.3
+    return score
+
+
+@mcp.tool
+def recomendar_local(
+    perfil: Annotated[
+        str,
+        Field(description="Descripcion libre del viajero (nivel, intereses, zona).", min_length=3),
+    ],
+    max_resultados: Annotated[int, Field(ge=1, le=5)] = 3,
+    dificultad: Annotated[Dificultad | None, Field(description="Filtro opcional.")] = None,
+) -> list[dict]:
+    """Recomendador heuristico que NO requiere sampling. Util para clientes REST/web."""
+    if not perfil.strip():
+        raise ToolError("'perfil' no puede estar vacio.")
+    candidatos = CATALOGO
+    if dificultad:
+        candidatos = [e for e in candidatos if e["dificultad"] == dificultad]
+    ranking = sorted(
+        ((_score_experiencia(e, perfil), e) for e in candidatos),
+        key=lambda x: x[0],
+        reverse=True,
+    )
+    out = []
+    for score, e in ranking[:max_resultados]:
+        out.append({**e, "score": round(score, 2)})
+    return out
+
+
 @mcp.resource(
     "experiencias://catalogo",
     annotations={"readOnlyHint": True, "idempotentHint": True},
@@ -146,5 +195,46 @@ def plan_viaje(
     )
 
 
+# ----- Endpoints REST para clientes que no hablan MCP (browser, curl, etc.) -----
+@mcp.custom_route("/api/catalogo", methods=["GET", "OPTIONS"])
+async def api_catalogo(request: Request) -> Response:
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=CORS_HEADERS)
+    return JSONResponse(CATALOGO, headers=CORS_HEADERS)
+
+
+@mcp.custom_route("/api/buscar", methods=["POST", "OPTIONS"])
+async def api_buscar(request: Request) -> Response:
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=CORS_HEADERS)
+    body = await request.json()
+    resultados = buscar_experiencias(zona=body.get("zona"), dificultad=body.get("dificultad"))
+    return JSONResponse(resultados, headers=CORS_HEADERS)
+
+
+@mcp.custom_route("/api/recomendar", methods=["POST", "OPTIONS"])
+async def api_recomendar(request: Request) -> Response:
+    if request.method == "OPTIONS":
+        return Response(status_code=204, headers=CORS_HEADERS)
+    body = await request.json()
+    perfil = (body.get("perfil") or "").strip()
+    if len(perfil) < 3:
+        return JSONResponse(
+            {"error": "perfil requerido (>=3 chars)"},
+            status_code=400,
+            headers=CORS_HEADERS,
+        )
+    resultados = recomendar_local(
+        perfil=perfil,
+        max_resultados=int(body.get("max_resultados", 3)),
+        dificultad=body.get("dificultad"),
+    )
+    return JSONResponse(resultados, headers=CORS_HEADERS)
+
+
 if __name__ == "__main__":
-    mcp.run()
+    if "--http" in sys.argv:
+        # Transporte HTTP para web/REST. CORS via headers en cada custom_route.
+        mcp.run(transport="streamable-http", host="127.0.0.1", port=8765)
+    else:
+        mcp.run()

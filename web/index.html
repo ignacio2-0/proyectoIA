@@ -5,25 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Travelguia — mockup</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             brand: {
-              50:  "#f1f7f1",
-              100: "#dcebdc",
-              500: "#3f8a4a",
-              600: "#2f6b39",
-              700: "#234f2a",
-              900: "#13301a"
+              50:  "#f1f7f1", 100: "#dcebdc",
+              500: "#3f8a4a", 600: "#2f6b39",
+              700: "#234f2a", 900: "#13301a"
             },
-            sand: {
-              50:  "#faf7f1",
-              100: "#f1ebdd",
-              500: "#b89968",
-              700: "#7a6440"
-            }
+            sand: { 50: "#faf7f1", 100: "#f1ebdd", 500: "#b89968", 700: "#7a6440" }
           },
           fontFamily: {
             display: ['"Fraunces"', 'serif'],
@@ -39,14 +35,18 @@
   <style>
     html, body { height: 100%; }
     body { font-family: 'Inter', system-ui, sans-serif; background: #f6f4ef; }
-    .phone {
-      max-width: 430px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      background: #fff;
-      box-shadow: 0 0 60px rgba(0,0,0,.08);
-      position: relative;
-      overflow-x: hidden;
+    .shell {
+      max-width: 430px; margin: 0 auto; min-height: 100dvh;
+      background: #fff; box-shadow: 0 0 60px rgba(0,0,0,.08);
+      position: relative; overflow-x: hidden;
+    }
+    @media (min-width: 1024px) {
+      body { background: #efece5; }
+      .shell {
+        max-width: none; margin: 0; background: transparent; box-shadow: none;
+        display: flex; min-height: 100dvh;
+      }
+      .shell > main { flex: 1; background: #fff; min-width: 0; }
     }
     .scroll-snap-x { scroll-snap-type: x mandatory; }
     .scroll-snap-x > * { scroll-snap-align: start; }
@@ -54,22 +54,25 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .fade-in { animation: fade .25s ease-out; }
     @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    /* Leaflet popup mas afin con la marca */
+    .leaflet-popup-content-wrapper { border-radius: 14px; }
+    .leaflet-popup-content { margin: 12px 14px; font-family: 'Inter', sans-serif; }
   </style>
 </head>
 <body>
-  <div id="app" class="phone"></div>
+  <div id="app"></div>
 
   <script>
-    // Datos espejo de mcp_server/data/experiencias.json (mockup standalone).
+    // ----- Datos -----
     const EXPERIENCIAS = [
-      {id:"exp-001",titulo:"Sendero del Cares",zona:"Picos de Europa",dificultad:"media",duracion_h:6,puntuacion:4.7,descripcion:"Garganta espectacular tallada por el rio Cares entre Asturias y Leon. Caminata lineal por veredas excavadas en roca con vistas verticales.",imagen:"https://picsum.photos/seed/cares/800/600"},
-      {id:"exp-002",titulo:"Travesia Pirineos en bici",zona:"Pirineos",dificultad:"alta",duracion_h:30,puntuacion:4.5,descripcion:"Tres etapas en bicicleta de montana cruzando puertos legendarios. Para ciclistas con experiencia y buena forma fisica.",imagen:"https://picsum.photos/seed/pirineos/800/600"},
-      {id:"exp-003",titulo:"Avistamiento de aves en Donana",zona:"Andalucia",dificultad:"baja",duracion_h:4,puntuacion:4.8,descripcion:"Recorrido guiado por las marismas con un ornitologo local. Ideal para familias y principiantes interesados en fauna.",imagen:"https://picsum.photos/seed/donana/800/600"},
-      {id:"exp-004",titulo:"Kayak en Costa Brava",zona:"Cataluna",dificultad:"media",duracion_h:3,puntuacion:4.4,descripcion:"Ruta en kayak entre calas escondidas y cuevas marinas. Incluye parada para snorkel en aguas cristalinas.",imagen:"https://picsum.photos/seed/costabrava/800/600"},
-      {id:"exp-005",titulo:"Noche de estrellas en Gredos",zona:"Sierra de Gredos",dificultad:"baja",duracion_h:3,puntuacion:4.6,descripcion:"Observacion astronomica con telescopio en uno de los cielos mas oscuros de Espana. Mantas y chocolate caliente incluidos.",imagen:"https://picsum.photos/seed/gredos/800/600"},
-      {id:"exp-006",titulo:"Volcanes de Lanzarote a pie",zona:"Canarias",dificultad:"media",duracion_h:5,puntuacion:4.5,descripcion:"Travesia por la ruta de los volcanes con un geologo. Paisajes lunares y explicacion de la formacion de la isla.",imagen:"https://picsum.photos/seed/lanzarote/800/600"},
-      {id:"exp-007",titulo:"Bosque de secuoyas de Cabezon",zona:"Cantabria",dificultad:"baja",duracion_h:2,puntuacion:4.3,descripcion:"Paseo corto entre secuoyas centenarias plantadas en los anos 40. Perfecto como escapada de medio dia.",imagen:"https://picsum.photos/seed/secuoyas/800/600"},
-      {id:"exp-008",titulo:"Barranquismo en Sierra de Guara",zona:"Aragon",dificultad:"alta",duracion_h:7,puntuacion:4.9,descripcion:"Descenso de canon con saltos, rapeles y toboganes naturales. Equipo y guia incluidos. Requiere saber nadar.",imagen:"https://picsum.photos/seed/guara/800/600"}
+      {id:"exp-001",titulo:"Sendero del Cares",zona:"Picos de Europa",dificultad:"media",duracion_h:6,puntuacion:4.7,lat:43.235,lng:-4.819,descripcion:"Garganta espectacular tallada por el rio Cares entre Asturias y Leon. Caminata lineal por veredas excavadas en roca con vistas verticales.",imagen:"https://picsum.photos/seed/cares/800/600"},
+      {id:"exp-002",titulo:"Travesia Pirineos en bici",zona:"Pirineos",dificultad:"alta",duracion_h:30,puntuacion:4.5,lat:42.658,lng:0.998,descripcion:"Tres etapas en bicicleta de montana cruzando puertos legendarios. Para ciclistas con experiencia y buena forma fisica.",imagen:"https://picsum.photos/seed/pirineos/800/600"},
+      {id:"exp-003",titulo:"Avistamiento de aves en Donana",zona:"Andalucia",dificultad:"baja",duracion_h:4,puntuacion:4.8,lat:37.001,lng:-6.435,descripcion:"Recorrido guiado por las marismas con un ornitologo local. Ideal para familias y principiantes interesados en fauna.",imagen:"https://picsum.photos/seed/donana/800/600"},
+      {id:"exp-004",titulo:"Kayak en Costa Brava",zona:"Cataluna",dificultad:"media",duracion_h:3,puntuacion:4.4,lat:41.918,lng:3.213,descripcion:"Ruta en kayak entre calas escondidas y cuevas marinas. Incluye parada para snorkel en aguas cristalinas.",imagen:"https://picsum.photos/seed/costabrava/800/600"},
+      {id:"exp-005",titulo:"Noche de estrellas en Gredos",zona:"Sierra de Gredos",dificultad:"baja",duracion_h:3,puntuacion:4.6,lat:40.252,lng:-5.143,descripcion:"Observacion astronomica con telescopio en uno de los cielos mas oscuros de Espana. Mantas y chocolate caliente incluidos.",imagen:"https://picsum.photos/seed/gredos/800/600"},
+      {id:"exp-006",titulo:"Volcanes de Lanzarote a pie",zona:"Canarias",dificultad:"media",duracion_h:5,puntuacion:4.5,lat:28.964,lng:-13.700,descripcion:"Travesia por la ruta de los volcanes con un geologo. Paisajes lunares y explicacion de la formacion de la isla.",imagen:"https://picsum.photos/seed/lanzarote/800/600"},
+      {id:"exp-007",titulo:"Bosque de secuoyas de Cabezon",zona:"Cantabria",dificultad:"baja",duracion_h:2,puntuacion:4.3,lat:43.360,lng:-4.227,descripcion:"Paseo corto entre secuoyas centenarias plantadas en los anos 40. Perfecto como escapada de medio dia.",imagen:"https://picsum.photos/seed/secuoyas/800/600"},
+      {id:"exp-008",titulo:"Barranquismo en Sierra de Guara",zona:"Aragon",dificultad:"alta",duracion_h:7,puntuacion:4.9,lat:42.293,lng:-0.156,descripcion:"Descenso de canon con saltos, rapeles y toboganes naturales. Equipo y guia incluidos. Requiere saber nadar.",imagen:"https://picsum.photos/seed/guara/800/600"}
     ];
 
     const dificultadColor = {
@@ -78,49 +81,291 @@
       alta:  "bg-orange-100 text-orange-700"
     };
 
+    const EVENTOS = [
+      {id:"ev-001",expId:"exp-005",fecha:"2026-05-09",hora:"21:30",plazas:6,mes:"Mayo 2026"},
+      {id:"ev-002",expId:"exp-001",fecha:"2026-05-15",hora:"08:00",plazas:2,mes:"Mayo 2026"},
+      {id:"ev-003",expId:"exp-003",fecha:"2026-05-22",hora:"07:15",plazas:10,mes:"Mayo 2026"},
+      {id:"ev-004",expId:"exp-008",fecha:"2026-06-06",hora:"09:00",plazas:4,mes:"Junio 2026"},
+      {id:"ev-005",expId:"exp-004",fecha:"2026-06-14",hora:"10:30",plazas:8,mes:"Junio 2026"},
+      {id:"ev-006",expId:"exp-006",fecha:"2026-06-27",hora:"08:30",plazas:5,mes:"Junio 2026"}
+    ];
+
+    const MENSAJES = [
+      {id:"m-001",nombre:"Lucia (guia Cares)",seed:"lucia",ultimo:"Nos vemos el viernes en Poncebos.",hora:"10:24",noLeidos:2,
+       hilo:[
+         {de:"Lucia",txt:"Hola! Confirmamos la salida del viernes?",hora:"09:58"},
+         {de:"yo",txt:"Si, alli estare a las 8.",hora:"10:02"},
+         {de:"Lucia",txt:"Genial. Lleva agua y bocadillo.",hora:"10:03"},
+         {de:"Lucia",txt:"Nos vemos el viernes en Poncebos.",hora:"10:24"}
+       ]},
+      {id:"m-002",nombre:"Marc - Kayak Costa Brava",seed:"marc",ultimo:"Te paso la lista de equipo recomendado.",hora:"Ayer",noLeidos:0,
+       hilo:[
+         {de:"Marc",txt:"Bienvenido al grupo del 14 de junio.",hora:"Ayer 18:11"},
+         {de:"Marc",txt:"Te paso la lista de equipo recomendado.",hora:"Ayer 18:12"}
+       ]},
+      {id:"m-003",nombre:"Soporte Travelguia",seed:"support",ultimo:"Tu reserva ha sido confirmada.",hora:"Lun",noLeidos:0,
+       hilo:[
+         {de:"Soporte",txt:"Tu reserva ha sido confirmada.",hora:"Lun 12:00"},
+         {de:"Soporte",txt:"Recibiras un recordatorio 48h antes.",hora:"Lun 12:00"}
+       ]},
+      {id:"m-004",nombre:"Ines (Donana)",seed:"ines",ultimo:"Llevad prismaticos si teneis.",hora:"23 abr",noLeidos:1,
+       hilo:[
+         {de:"Ines",txt:"Buenas! Soy Ines, ornitologa de la salida.",hora:"23 abr"},
+         {de:"Ines",txt:"Llevad prismaticos si teneis.",hora:"23 abr"}
+       ]}
+    ];
+
+    const PERFIL = {
+      nombre: "Alex Romero",
+      email: "alex@travelguia.app",
+      avatarSeed: "alex",
+      bio: "Senderista de fin de semana. Buscando rutas con poco coche y mucha vista.",
+      stats: { reservas: 7, resenas: 3 },
+      publicadas: ["exp-007"]
+    };
+
+    const RESENAS = [
+      {expId:"exp-001",autor:"Marta R.",seed:"resena-marta",estrellas:5,fecha:"15 abr 2026",texto:"Espectacular. La guia conocia el origen de cada formacion."},
+      {expId:"exp-001",autor:"Hugo P.",seed:"resena-hugo",estrellas:4,fecha:"02 abr 2026",texto:"Muy chulo aunque algo concurrido en algunos tramos."},
+      {expId:"exp-001",autor:"Carmen L.",seed:"resena-carmen",estrellas:5,fecha:"20 mar 2026",texto:"Las vistas no se olvidan. Repetiremos."},
+      {expId:"exp-003",autor:"Sara M.",seed:"resena-sara",estrellas:5,fecha:"20 mar 2026",texto:"Vimos flamencos y aguilas. Ines explica genial."},
+      {expId:"exp-005",autor:"Paula G.",seed:"resena-paula",estrellas:5,fecha:"08 abr 2026",texto:"El cielo de Gredos es alucinante."},
+      {expId:"exp-005",autor:"Tomas V.",seed:"resena-tomas",estrellas:4,fecha:"30 mar 2026",texto:"Frio pero brutal. Llevad ropa de abrigo."},
+      {expId:"exp-008",autor:"Diego F.",seed:"resena-diego",estrellas:5,fecha:"28 mar 2026",texto:"Adrenalina pura. Equipo perfecto."}
+    ];
+
+    function estrellas(n, size = 4) {
+      return Array.from({length:5}, (_,i) => `<svg viewBox="0 0 24 24" class="w-${size} h-${size} ${i < n ? 'text-amber-400 fill-current' : 'text-stone-300 fill-current'}"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`).join("");
+    }
+
+    const ONBOARDING = [
+      {seed:"onb-1",titulo:"Naturaleza autentica",sub:"Rutas verificadas por guias locales que conocen su tierra."},
+      {seed:"onb-2",titulo:"Sobre seguro",sub:"Reservas con cancelacion gratuita y seguro de actividad incluido."},
+      {seed:"onb-3",titulo:"Conecta y comparte",sub:"Habla con tu guia y conoce al grupo antes de salir."}
+    ];
+
+    const NAV_ITEMS = [
+      ["home",     "Inicio",    "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
+      ["map",      "Mapa",      "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"],
+      ["calendar", "Calendar",  "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"],
+      ["messages", "Mensajes",  "M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8l-4 4V6a1 1 0 0 1 1-1z"],
+      ["profile",  "Perfil",    "M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 6v1h16v-1c0-4-4-6-8-6z"]
+    ];
+
+    // ----- API MCP (modo HTTP) -----
+    // Arrancar el server: cd mcp_server && uv run python server.py --http
+    const API_BASE = "http://localhost:8765";
+    async function apiRecomendar(perfil, dificultad, maxN = 3) {
+      const res = await fetch(`${API_BASE}/api/recomendar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ perfil, dificultad: dificultad || null, max_resultados: maxN })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    // ----- Estado: favoritos persistentes -----
+    const Favs = {
+      key: "travelguia.favs",
+      get() { try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch { return []; } },
+      set(arr) { localStorage.setItem(this.key, JSON.stringify(arr)); },
+      has(id) { return this.get().includes(id); },
+      toggle(id) {
+        const arr = this.get();
+        const i = arr.indexOf(id);
+        if (i >= 0) arr.splice(i, 1); else arr.push(id);
+        this.set(arr);
+      }
+    };
+    function toggleFav(id) { Favs.toggle(id); router(); }
+
     const app = document.getElementById("app");
+    let _map = null;
+    function teardownMap() { if (_map) { _map.remove(); _map = null; } }
 
     function go(hash) { location.hash = hash; }
+    function expById(id) { return EXPERIENCIAS.find(e => e.id === id); }
+    function fechaCorta(iso) {
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric" }).replace(".", "");
+    }
+    function favBtn(id, extra = "") {
+      const isFav = Favs.has(id);
+      return `<span onclick="event.stopPropagation(); toggleFav('${id}')"
+        class="cursor-pointer w-9 h-9 rounded-full bg-white/90 shadow grid place-items-center ${extra}">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 ${isFav ? 'fill-red-500 stroke-red-500' : 'fill-none stroke-stone-700'}" stroke-width="2">
+          <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/>
+        </svg>
+      </span>`;
+    }
+
+    // ----- Sidebar / tab bar -----
+    function sidebar(active) {
+      return `
+      <aside class="hidden lg:flex w-64 shrink-0 flex-col bg-brand-900 text-white p-6 sticky top-0 h-[100dvh]">
+        <div class="flex items-center gap-2 mb-10">
+          <div class="w-9 h-9 rounded-xl bg-brand-500 grid place-items-center font-display text-lg">T</div>
+          <span class="font-display text-xl">Travelguia</span>
+        </div>
+        <nav class="flex flex-col gap-1 flex-1">
+          ${NAV_ITEMS.map(([k,label,d]) => `
+            <button onclick="go('#${k}')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition ${active===k ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="${d}"/></svg>
+              ${label === "Calendar" ? "Calendario" : label}
+            </button>`).join("")}
+        </nav>
+        <button onclick="go('#profile')" class="flex items-center gap-3 mt-4 p-2 rounded-xl hover:bg-white/5">
+          <img src="https://picsum.photos/seed/${PERFIL.avatarSeed}/80/80" class="w-9 h-9 rounded-full object-cover" alt="" />
+          <div class="text-left min-w-0">
+            <p class="text-sm truncate">${PERFIL.nombre}</p>
+            <p class="text-[11px] text-white/60 truncate">${PERFIL.email}</p>
+          </div>
+        </button>
+      </aside>`;
+    }
 
     function tabBar(active) {
-      const items = [
-        ["home",     "Inicio",    "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
-        ["calendar", "Calendario","M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"],
-        ["messages", "Mensajes",  "M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8l-4 4V6a1 1 0 0 1 1-1z"],
-        ["profile",  "Perfil",    "M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 6v1h16v-1c0-4-4-6-8-6z"]
-      ];
       return `
-      <nav class="sticky bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 text-xs">
-        ${items.map(([k,label,d]) => `
+      <nav class="sticky bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-5 text-[11px] lg:hidden">
+        ${NAV_ITEMS.map(([k,label,d]) => `
           <button onclick="go('#${k}')" class="py-3 flex flex-col items-center gap-1 ${active===k?'text-brand-600':'text-stone-500'}">
-            <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current"><path d="${d}"/></svg>
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="${d}"/></svg>
             <span>${label}</span>
           </button>`).join("")}
       </nav>`;
     }
 
+    function shell(active, inner, opts = {}) {
+      return `
+        <div class="shell">
+          ${sidebar(active)}
+          <main class="fade-in flex flex-col min-h-[100dvh] ${opts.flush ? '' : ''}">
+            ${inner}
+            ${tabBar(active)}
+          </main>
+        </div>`;
+    }
+
+    // ----- Welcome -----
     function renderWelcome() {
       app.innerHTML = `
         <section class="fade-in relative h-[100dvh]">
-          <img src="https://picsum.photos/seed/welcome-travelguia/900/1600"
+          <img src="https://picsum.photos/seed/welcome-travelguia/1600/1200"
                class="absolute inset-0 w-full h-full object-cover" alt="" />
-          <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/80"></div>
-          <div class="relative h-full flex flex-col justify-end p-7 text-white">
+          <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/80 lg:bg-gradient-to-r lg:from-black/70 lg:via-black/40 lg:to-transparent"></div>
+          <div class="relative h-full flex flex-col justify-end p-7 text-white max-w-md lg:max-w-xl lg:justify-center lg:p-20">
             <p class="uppercase tracking-[0.25em] text-xs text-white/80 mb-3">Travelguia</p>
-            <h1 class="font-display text-5xl leading-tight mb-3">Naturaleza<br/>cerca de ti.</h1>
-            <p class="text-white/85 mb-8 max-w-xs">Descubre rutas, eventos y guias locales para escapadas autenticas.</p>
-            <button onclick="go('#home')" class="bg-white text-brand-700 font-semibold rounded-full py-4 mb-3 active:scale-[.98] transition">Empezar</button>
-            <button onclick="go('#home')" class="text-white/90 text-sm py-2">Ya tengo cuenta</button>
+            <h1 class="font-display text-5xl lg:text-7xl leading-tight mb-3">Naturaleza<br/>cerca de ti.</h1>
+            <p class="text-white/85 mb-8 max-w-xs lg:max-w-md lg:text-lg">Descubre rutas, eventos y guias locales para escapadas autenticas.</p>
+            <div class="flex flex-col lg:flex-row gap-3">
+              <button onclick="go('#onboarding/0')" class="bg-white text-brand-700 font-semibold rounded-full py-4 px-8 active:scale-[.98] transition">Empezar</button>
+              <button onclick="go('#login')" class="text-white/90 text-sm py-2 lg:py-4 lg:px-6">Ya tengo cuenta</button>
+            </div>
           </div>
         </section>`;
     }
 
+    // ----- Onboarding -----
+    function renderOnboarding(step) {
+      const i = Math.max(0, Math.min(ONBOARDING.length - 1, parseInt(step || 0, 10)));
+      const s = ONBOARDING[i];
+      const last = i === ONBOARDING.length - 1;
+      const next = last ? "#register" : `#onboarding/${i + 1}`;
+      app.innerHTML = `
+        <section class="fade-in relative h-[100dvh]">
+          <img src="https://picsum.photos/seed/${s.seed}/1600/1200" class="absolute inset-0 w-full h-full object-cover" alt="" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/85 lg:bg-gradient-to-r lg:from-black/70 lg:via-black/40 lg:to-transparent"></div>
+          <div class="relative h-full flex flex-col p-7 text-white lg:p-20 lg:max-w-2xl">
+            <button onclick="go('#login')" class="self-start lg:self-end text-sm text-white/80 underline-offset-4 hover:underline">Saltar</button>
+            <div class="mt-auto">
+              <p class="uppercase tracking-[0.25em] text-xs text-white/70 mb-2">Paso ${i + 1} de ${ONBOARDING.length}</p>
+              <h1 class="font-display text-4xl lg:text-6xl leading-tight">${s.titulo}</h1>
+              <p class="mt-3 text-white/85 max-w-sm lg:max-w-md lg:text-lg">${s.sub}</p>
+              <div class="flex items-center gap-2 mt-8">
+                ${ONBOARDING.map((_, k) => `<span class="h-1.5 rounded-full transition ${k === i ? 'w-8 bg-white' : 'w-3 bg-white/40'}"></span>`).join("")}
+              </div>
+              <div class="flex items-center gap-3 mt-8">
+                ${i > 0 ? `<button onclick="go('#onboarding/${i - 1}')" class="px-5 py-3 rounded-full bg-white/10 text-white text-sm">Atras</button>` : ""}
+                <button onclick="go('${next}')" class="ml-auto bg-white text-brand-700 font-semibold rounded-full py-3 px-8 active:scale-[.98] transition">${last ? "Crear cuenta" : "Siguiente"}</button>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // ----- Login / Registro -----
+    function renderAuth(mode) {
+      const isLogin = mode === "login";
+      app.innerHTML = `
+        <section class="fade-in min-h-[100dvh] lg:flex">
+          <div class="hidden lg:block lg:w-1/2 relative">
+            <img src="https://picsum.photos/seed/auth-travelguia/1200/1600" class="absolute inset-0 w-full h-full object-cover" alt="" />
+            <div class="absolute inset-0 bg-gradient-to-tr from-brand-900/80 to-brand-700/30"></div>
+            <div class="relative h-full flex flex-col justify-end p-12 text-white">
+              <p class="uppercase tracking-[0.25em] text-xs text-white/80 mb-3">Travelguia</p>
+              <h2 class="font-display text-4xl leading-tight">Cada salida<br/>es una historia.</h2>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col px-6 py-10 lg:px-16 lg:py-16 max-w-md mx-auto lg:mx-0 w-full">
+            <button onclick="history.length>1?history.back():go('#welcome')" class="self-start text-stone-500 mb-6 lg:hidden">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 fill-none stroke-current" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <h1 class="font-display text-3xl lg:text-4xl">${isLogin ? "Hola de nuevo" : "Crea tu cuenta"}</h1>
+            <p class="text-stone-500 mt-1 text-sm">${isLogin ? "Entra para ver tus reservas y mensajes." : "Solo necesitamos un email para empezar."}</p>
+
+            <div class="mt-6 grid grid-cols-2 bg-stone-100 rounded-full p-1 text-sm font-medium">
+              <button onclick="go('#login')" class="py-2 rounded-full ${isLogin ? 'bg-white shadow' : 'text-stone-500'}">Entrar</button>
+              <button onclick="go('#register')" class="py-2 rounded-full ${!isLogin ? 'bg-white shadow' : 'text-stone-500'}">Crear cuenta</button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); go('#home');" class="mt-6 space-y-3">
+              ${!isLogin ? `
+                <label class="block">
+                  <span class="text-xs text-stone-500">Nombre</span>
+                  <input required class="mt-1 w-full bg-stone-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="Tu nombre" />
+                </label>` : ""}
+              <label class="block">
+                <span class="text-xs text-stone-500">Email</span>
+                <input required type="email" class="mt-1 w-full bg-stone-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="tu@email.com" />
+              </label>
+              <label class="block">
+                <span class="text-xs text-stone-500">Contrasena</span>
+                <input required type="password" minlength="6" class="mt-1 w-full bg-stone-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="${isLogin ? "******" : "Minimo 6 caracteres"}" />
+              </label>
+              ${isLogin ? `<div class="text-right"><a class="text-xs text-brand-600">Olvidaste tu contrasena?</a></div>` : ""}
+              <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-full py-3 transition">${isLogin ? "Entrar" : "Crear cuenta"}</button>
+            </form>
+
+            <div class="flex items-center gap-3 my-6 text-xs text-stone-400">
+              <span class="flex-1 h-px bg-stone-200"></span>o<span class="flex-1 h-px bg-stone-200"></span>
+            </div>
+            <div class="space-y-2">
+              <button onclick="go('#home')" class="w-full border border-stone-200 rounded-full py-3 text-sm font-medium hover:bg-stone-50 transition flex items-center justify-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-gradient-to-br from-red-400 via-yellow-300 to-blue-500"></span>
+                Continuar con Google
+              </button>
+              <button onclick="go('#home')" class="w-full border border-stone-200 rounded-full py-3 text-sm font-medium hover:bg-stone-50 transition">Continuar con Apple</button>
+            </div>
+
+            <p class="text-xs text-stone-400 mt-8 text-center">
+              ${isLogin
+                ? `No tienes cuenta? <a onclick="go('#register')" class="text-brand-600 cursor-pointer">Crea una</a>`
+                : `Al continuar aceptas los <a class="underline">terminos</a> y la <a class="underline">privacidad</a>.`}
+            </p>
+          </div>
+        </section>`;
+    }
+
+    // ----- Cards -----
     function cardDestacada(e) {
       return `
-        <button onclick="go('#detail/${e.id}')" class="snap-start min-w-[260px] w-[260px] text-left rounded-2xl overflow-hidden shadow-sm bg-white">
-          <div class="relative h-40">
+        <button onclick="go('#detail/${e.id}')" class="snap-start min-w-[260px] w-[260px] lg:min-w-0 lg:w-auto text-left rounded-2xl overflow-hidden shadow-sm bg-white hover:shadow-md transition relative">
+          <div class="relative h-40 lg:h-48">
             <img src="${e.imagen}" class="w-full h-full object-cover" alt="" />
             <span class="absolute top-3 left-3 bg-white/90 text-xs font-medium px-2 py-1 rounded-full">★ ${e.puntuacion}</span>
+            ${favBtn(e.id, "absolute top-3 right-3")}
           </div>
           <div class="p-3">
             <p class="text-xs text-stone-500">${e.zona}</p>
@@ -131,12 +376,15 @@
 
     function cardLista(e) {
       return `
-        <button onclick="go('#detail/${e.id}')" class="w-full flex gap-3 text-left bg-white rounded-2xl overflow-hidden shadow-sm">
-          <img src="${e.imagen}" class="w-28 h-28 object-cover" alt="" />
-          <div class="flex-1 py-2 pr-2 flex flex-col justify-between">
+        <button onclick="go('#detail/${e.id}')" class="w-full flex gap-3 text-left bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition relative">
+          <div class="relative shrink-0">
+            <img src="${e.imagen}" class="w-28 h-28 lg:w-32 lg:h-32 object-cover" alt="" />
+            ${favBtn(e.id, "absolute top-2 left-2 w-8 h-8")}
+          </div>
+          <div class="flex-1 py-2 pr-2 flex flex-col justify-between min-w-0">
             <div>
               <p class="text-xs text-stone-500">${e.zona}</p>
-              <h3 class="font-display text-base leading-snug">${e.titulo}</h3>
+              <h3 class="font-display text-base leading-snug truncate">${e.titulo}</h3>
             </div>
             <div class="flex items-center gap-2 text-xs">
               <span class="px-2 py-0.5 rounded-full ${dificultadColor[e.dificultad]}">${e.dificultad}</span>
@@ -147,99 +395,688 @@
         </button>`;
     }
 
+    // ----- Home -----
+    let _homeFilter = { q: "", dif: "todas" };
     function renderHome() {
       const destacadas = EXPERIENCIAS.filter(e => e.puntuacion >= 4.6);
-      const resto = EXPERIENCIAS;
-      app.innerHTML = `
-        <div class="fade-in flex flex-col min-h-[100dvh]">
-          <header class="px-5 pt-8 pb-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs text-stone-500">Hola, viajero</p>
-                <h1 class="font-display text-2xl">Donde vamos hoy?</h1>
-              </div>
-              <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 grid place-items-center font-semibold">A</div>
+      const chips = ["todas","baja","media","alta"];
+      const inner = `
+        <header class="px-5 lg:px-10 pt-8 lg:pt-10 pb-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs text-stone-500">Hola, ${PERFIL.nombre.split(" ")[0]}</p>
+              <h1 class="font-display text-2xl lg:text-4xl">Donde vamos hoy?</h1>
             </div>
-            <div class="mt-4 flex items-center bg-stone-100 rounded-2xl px-4 py-3">
-              <svg viewBox="0 0 24 24" class="w-5 h-5 text-stone-400 fill-current"><path d="M10 4a6 6 0 1 1-4.24 10.24L2 18l1.41-1.41 3.59-3.6A6 6 0 0 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
-              <input class="bg-transparent outline-none ml-2 flex-1 text-sm placeholder:text-stone-400" placeholder="Busca zona, actividad..." />
+            <button onclick="go('#profile')" class="lg:hidden w-10 h-10 rounded-full bg-brand-100 grid place-items-center overflow-hidden">
+              <img src="https://picsum.photos/seed/${PERFIL.avatarSeed}/80/80" class="w-full h-full object-cover" alt="" />
+            </button>
+          </div>
+          <div class="mt-4 flex items-center bg-stone-100 rounded-2xl px-4 py-3 lg:max-w-xl">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-stone-400 fill-current"><path d="M10 4a6 6 0 1 1-4.24 10.24L2 18l1.41-1.41 3.59-3.6A6 6 0 0 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+            <input id="q" value="${_homeFilter.q}" oninput="setHomeQ(this.value)" class="bg-transparent outline-none ml-2 flex-1 text-sm placeholder:text-stone-400" placeholder="Busca zona, actividad..." />
+          </div>
+          <div id="home-chips" class="mt-3 flex flex-wrap gap-2 text-xs">
+            ${chips.map(f => `
+              <button data-dif="${f}" onclick="setHomeDif('${f}')" class="px-3 py-1.5 rounded-full border transition ${_homeFilter.dif===f ? 'bg-brand-600 text-white border-brand-600' : 'border-stone-200 hover:bg-stone-100'}">${f === "todas" ? "Todas" : "Dificultad " + f}</button>`).join("")}
+          </div>
+        </header>
+
+        <section class="mt-2">
+          <div class="flex items-center justify-between px-5 lg:px-10 mb-2">
+            <h2 class="font-display text-lg lg:text-2xl">Destacadas</h2>
+            <a class="text-xs text-brand-600">Ver todo</a>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x px-5 lg:px-10 pb-2 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible">
+            ${destacadas.map(cardDestacada).join("")}
+          </div>
+        </section>
+
+        <section class="px-5 lg:px-10 mt-6 flex-1">
+          <h2 class="font-display text-lg lg:text-2xl mb-3">Cerca de ti</h2>
+          <div id="lista" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-5 pb-6">
+            ${EXPERIENCIAS.map(cardLista).join("")}
+          </div>
+        </section>
+
+        <button onclick="abrirRecomendar()" aria-label="Recomiendame"
+          class="fixed bottom-20 right-5 lg:bottom-8 lg:right-8 z-40 bg-brand-600 hover:bg-brand-700 text-white rounded-full px-5 py-3 shadow-lg flex items-center gap-2 active:scale-[.97] transition">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M12 2l1.7 5.3L19 9l-5.3 1.7L12 16l-1.7-5.3L5 9l5.3-1.7zM5 17l.9 2.6L8.5 21l-2.6.9L5 24.5 4.1 21.9 1.5 21l2.6-.9z"/></svg>
+          <span class="text-sm font-semibold">Recomiendame</span>
+        </button>`;
+      app.innerHTML = shell("home", inner);
+      aplicarFiltrosHome();
+    }
+
+    // ----- Modal Recomendar (usa MCP server via HTTP) -----
+    let _recDif = "";
+    function abrirRecomendar() {
+      _recDif = "";
+      const overlay = document.createElement("div");
+      overlay.id = "rec-modal";
+      overlay.className = "fixed inset-0 z-50 bg-black/50 flex items-end lg:items-center justify-center p-0 lg:p-6";
+      overlay.innerHTML = `
+        <div class="bg-white w-full lg:max-w-lg rounded-t-3xl lg:rounded-3xl p-6 fade-in max-h-[92vh] overflow-y-auto">
+          <div class="flex items-start justify-between mb-1">
+            <div>
+              <h2 class="font-display text-xl">Recomiendame algo</h2>
+              <p class="text-sm text-stone-500 mt-1">Cuentanos como eres y te proponemos experiencias.</p>
+            </div>
+            <button onclick="cerrarRecomendar()" class="text-stone-400 text-2xl leading-none">×</button>
+          </div>
+
+          <textarea id="rec-perfil" rows="4" class="mt-4 w-full bg-stone-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500"
+            placeholder="Ej: principiante, fin de semana corto, me gustan los pajaros y caminar tranquilo."></textarea>
+
+          <div class="mt-3">
+            <p class="text-xs text-stone-500 mb-2">Dificultad (opcional)</p>
+            <div id="rec-chips" class="flex flex-wrap gap-2 text-xs">
+              ${["","baja","media","alta"].map(f => `
+                <button data-dif="${f}" onclick="setRecDif('${f}')" class="px-3 py-1.5 rounded-full border transition ${_recDif===f ? 'bg-brand-600 text-white border-brand-600' : 'border-stone-200 hover:bg-stone-100'}">${f === "" ? "Cualquiera" : f}</button>`).join("")}
+            </div>
+          </div>
+
+          <button id="rec-submit" onclick="enviarRecomendar()" class="mt-5 w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-full py-3 transition">Recomiendame</button>
+
+          <div id="rec-out" class="mt-5"></div>
+        </div>`;
+      document.body.appendChild(overlay);
+      setTimeout(() => document.getElementById("rec-perfil")?.focus(), 50);
+    }
+    function cerrarRecomendar() { document.getElementById("rec-modal")?.remove(); }
+    function setRecDif(f) {
+      _recDif = f;
+      document.querySelectorAll("#rec-chips [data-dif]").forEach(b => {
+        const on = b.dataset.dif === f;
+        b.classList.toggle("bg-brand-600", on);
+        b.classList.toggle("text-white", on);
+        b.classList.toggle("border-brand-600", on);
+      });
+    }
+    async function enviarRecomendar() {
+      const perfil = document.getElementById("rec-perfil")?.value.trim() || "";
+      const out = document.getElementById("rec-out");
+      const btn = document.getElementById("rec-submit");
+      if (perfil.length < 3) { out.innerHTML = `<p class="text-sm text-red-600">Cuentanos un poco mas (minimo 3 caracteres).</p>`; return; }
+      btn.disabled = true;
+      btn.textContent = "Pensando...";
+      out.innerHTML = `<p class="text-sm text-stone-500">Consultando al guia...</p>`;
+      try {
+        const items = await apiRecomendar(perfil, _recDif, 3);
+        if (!items.length) {
+          out.innerHTML = `<p class="text-sm text-stone-500">Sin recomendaciones para ese perfil.</p>`;
+        } else {
+          out.innerHTML = `
+            <p class="text-xs uppercase tracking-wider text-stone-400 mb-2">Top ${items.length}</p>
+            <div class="space-y-3">
+              ${items.map(e => `
+                <button onclick="cerrarRecomendar(); go('#detail/${e.id}')" class="w-full flex gap-3 text-left bg-stone-50 hover:bg-stone-100 transition rounded-2xl overflow-hidden">
+                  <img src="${e.imagen}" class="w-20 h-20 object-cover shrink-0" alt="" />
+                  <div class="flex-1 py-2 pr-3 min-w-0">
+                    <p class="text-xs text-stone-500">${e.zona}</p>
+                    <h3 class="font-display text-base leading-snug truncate">${e.titulo}</h3>
+                    <div class="flex items-center gap-2 text-xs mt-1">
+                      <span class="px-2 py-0.5 rounded-full ${dificultadColor[e.dificultad]}">${e.dificultad}</span>
+                      <span class="text-stone-500">${e.duracion_h}h</span>
+                      <span class="ml-auto text-stone-700">★ ${e.puntuacion}</span>
+                    </div>
+                  </div>
+                </button>`).join("")}
+            </div>`;
+        }
+      } catch (err) {
+        out.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-900">
+            <p class="font-medium mb-1">No se pudo conectar con el MCP.</p>
+            <p class="text-xs">Arranca el server con:</p>
+            <pre class="mt-1 bg-white/60 rounded p-2 text-[11px] overflow-x-auto">cd mcp_server && uv run python server.py --http</pre>
+          </div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Recomiendame";
+      }
+    }
+
+    function setHomeQ(v) { _homeFilter.q = v; aplicarFiltrosHome(); }
+    function setHomeDif(d) {
+      _homeFilter.dif = d;
+      document.querySelectorAll("#home-chips [data-dif]").forEach(b => {
+        const on = b.dataset.dif === d;
+        b.classList.toggle("bg-brand-600", on);
+        b.classList.toggle("text-white", on);
+        b.classList.toggle("border-brand-600", on);
+      });
+      aplicarFiltrosHome();
+    }
+    function aplicarFiltrosHome() {
+      const lista = document.getElementById("lista");
+      if (!lista) return;
+      const t = _homeFilter.q.trim().toLowerCase();
+      const d = _homeFilter.dif;
+      const filtradas = EXPERIENCIAS.filter(e => {
+        const matchQ = !t || e.titulo.toLowerCase().includes(t) || e.zona.toLowerCase().includes(t) || e.dificultad.toLowerCase().includes(t);
+        const matchD = d === "todas" || e.dificultad === d;
+        return matchQ && matchD;
+      });
+      lista.innerHTML = filtradas.length
+        ? filtradas.map(cardLista).join("")
+        : `<p class="text-sm text-stone-500 text-center py-8 col-span-full">Sin resultados</p>`;
+    }
+
+    // ----- Reseñas -----
+    function seccionResenas(e) {
+      const list = RESENAS.filter(r => r.expId === e.id);
+      const promedio = list.length ? (list.reduce((a,r) => a + r.estrellas, 0) / list.length) : e.puntuacion;
+      const dist = [5,4,3,2,1].map(n => ({ n, c: list.filter(r => r.estrellas === n).length }));
+      const total = list.length || 1;
+      return `
+        <div class="mt-8 border-t border-stone-100 pt-6">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <h2 class="font-display text-lg lg:text-xl">Resenas</h2>
+              <div class="flex items-center gap-2 mt-1">
+                <div class="flex">${estrellas(Math.round(promedio), 4)}</div>
+                <span class="font-display text-xl">${promedio.toFixed(1)}</span>
+                <span class="text-xs text-stone-500">(${list.length})</span>
+              </div>
+            </div>
+            <button onclick="abrirReview('${e.id}')" class="text-sm font-medium text-brand-600 hover:text-brand-700">Escribir resena</button>
+          </div>
+
+          ${list.length ? `
+            <div class="mt-4 space-y-1.5 max-w-md">
+              ${dist.map(({n, c}) => `
+                <div class="flex items-center gap-2 text-xs text-stone-500">
+                  <span class="w-3">${n}</span>
+                  <div class="flex-1 h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400" style="width:${(c/total)*100}%"></div>
+                  </div>
+                  <span class="w-6 text-right">${c}</span>
+                </div>`).join("")}
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-3">
+              ${list.slice(0,4).map(r => `
+                <article class="bg-stone-50 rounded-2xl p-4">
+                  <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/${r.seed}/80/80" class="w-9 h-9 rounded-full object-cover" alt="" />
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium truncate">${r.autor}</p>
+                      <p class="text-[11px] text-stone-400">${r.fecha}</p>
+                    </div>
+                    <div class="flex">${estrellas(r.estrellas, 3)}</div>
+                  </div>
+                  <p class="text-sm text-stone-600 mt-3 leading-relaxed">${r.texto}</p>
+                </article>`).join("")}
+            </div>` : `
+            <p class="text-sm text-stone-500 mt-4">Aun no hay resenas. Se la primera persona en valorar esta experiencia.</p>`}
+        </div>`;
+    }
+
+    function abrirReview(expId) {
+      const exp = expById(expId);
+      if (!exp) return;
+      const overlay = document.createElement("div");
+      overlay.id = "review-modal";
+      overlay.className = "fixed inset-0 z-50 bg-black/50 flex items-end lg:items-center justify-center p-0 lg:p-6";
+      overlay.innerHTML = `
+        <div class="bg-white w-full lg:max-w-md rounded-t-3xl lg:rounded-3xl p-6 fade-in">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="text-xs text-stone-500">${exp.zona}</p>
+              <h2 class="font-display text-xl">${exp.titulo}</h2>
+            </div>
+            <button onclick="cerrarReview()" class="text-stone-400 text-2xl leading-none">×</button>
+          </div>
+          <p class="text-sm text-stone-500">Como valoras la experiencia?</p>
+          <div id="stars-input" class="flex gap-1 mt-2">
+            ${[1,2,3,4,5].map(n => `<button data-n="${n}" onclick="setReviewStars(${n})" class="text-stone-300 text-3xl leading-none hover:scale-110 transition">★</button>`).join("")}
+          </div>
+          <textarea id="review-text" rows="4" class="mt-4 w-full bg-stone-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="Cuenta tu experiencia..."></textarea>
+          <div class="flex gap-2 mt-4">
+            <button onclick="cerrarReview()" class="flex-1 border border-stone-200 rounded-full py-3 text-sm font-medium">Cancelar</button>
+            <button onclick="enviarReview('${exp.id}')" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-full py-3 text-sm transition">Publicar</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      _reviewStars = 0;
+    }
+    let _reviewStars = 0;
+    function setReviewStars(n) {
+      _reviewStars = n;
+      document.querySelectorAll("#stars-input [data-n]").forEach(b => {
+        b.classList.toggle("text-amber-400", parseInt(b.dataset.n,10) <= n);
+        b.classList.toggle("text-stone-300", parseInt(b.dataset.n,10) > n);
+      });
+    }
+    function cerrarReview() { document.getElementById("review-modal")?.remove(); }
+    function enviarReview(expId) {
+      const txt = document.getElementById("review-text")?.value.trim();
+      if (!_reviewStars) { alert("Elige una puntuacion"); return; }
+      RESENAS.unshift({ expId, autor: PERFIL.nombre, seed: PERFIL.avatarSeed, estrellas: _reviewStars, fecha: "Hoy", texto: txt || "(sin comentario)" });
+      cerrarReview();
+      router();
+    }
+
+    // ----- Detalle -----
+    function renderDetail(id) {
+      const e = expById(id);
+      if (!e) { go("#home"); return; }
+      const fav = Favs.has(e.id);
+      const inner = `
+        <div class="relative h-72 lg:h-[420px]">
+          <img src="${e.imagen}" class="w-full h-full object-cover" alt="" />
+          <button onclick="history.length>1?history.back():go('#home')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button onclick="toggleFav('${e.id}')" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 ${fav ? 'fill-red-500 stroke-red-500' : 'fill-none stroke-stone-700'}" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>
+          </button>
+        </div>
+
+        <div class="-mt-6 bg-white rounded-t-3xl relative px-5 lg:px-10 pt-6 pb-28 flex-1">
+          <div class="lg:grid lg:grid-cols-3 lg:gap-10 max-w-6xl mx-auto w-full">
+            <div class="lg:col-span-2">
+              <p class="text-xs text-stone-500">${e.zona}</p>
+              <h1 class="font-display text-2xl lg:text-4xl leading-tight mt-1">${e.titulo}</h1>
+
+              <div class="flex flex-wrap gap-2 mt-4 text-xs">
+                <span class="px-3 py-1 rounded-full ${dificultadColor[e.dificultad]}">Dificultad ${e.dificultad}</span>
+                <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700">${e.duracion_h}h</span>
+                <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700">★ ${e.puntuacion}</span>
+              </div>
+
+              <h2 class="font-display text-lg lg:text-xl mt-6 mb-2">Sobre la experiencia</h2>
+              <p class="text-stone-600 text-sm lg:text-base leading-relaxed">${e.descripcion}</p>
+
+              <h2 class="font-display text-lg lg:text-xl mt-6 mb-3">Ubicacion</h2>
+              <div id="detail-map" class="h-56 lg:h-64 rounded-2xl overflow-hidden border border-stone-200"></div>
+
+              <h2 class="font-display text-lg lg:text-xl mt-6 mb-3">Que incluye</h2>
+              <ul class="text-sm lg:text-base text-stone-600 space-y-2">
+                <li class="flex gap-2"><span class="text-brand-600">✓</span> Guia local especializado</li>
+                <li class="flex gap-2"><span class="text-brand-600">✓</span> Equipamiento basico</li>
+                <li class="flex gap-2"><span class="text-brand-600">✓</span> Seguro de actividad</li>
+              </ul>
+
+              ${seccionResenas(e)}
+            </div>
+
+            <aside class="hidden lg:block">
+              <div class="sticky top-6 bg-stone-50 border border-stone-200 rounded-2xl p-6">
+                <p class="text-xs text-stone-500">desde</p>
+                <p class="font-display text-3xl">45 €</p>
+                <p class="text-xs text-stone-500 mt-1">por persona</p>
+                <button class="mt-4 w-full bg-brand-600 text-white font-semibold rounded-full py-3 hover:bg-brand-700 transition">Reservar</button>
+                <p class="text-[11px] text-stone-400 mt-3 text-center">Cancelacion gratis hasta 48h antes</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="sticky bottom-0 bg-white border-t border-stone-200 px-5 py-4 flex items-center gap-3 lg:hidden">
+          <div>
+            <p class="text-xs text-stone-500">desde</p>
+            <p class="font-display text-xl">45 €</p>
+          </div>
+          <button class="ml-auto bg-brand-600 text-white font-semibold rounded-full px-6 py-3 active:scale-[.98] transition">Reservar</button>
+        </div>`;
+      app.innerHTML = `<div class="shell">${sidebar("home")}<main class="fade-in flex flex-col min-h-[100dvh]">${inner}</main></div>`;
+
+      teardownMap();
+      _map = L.map("detail-map", { zoomControl: false, attributionControl: false }).setView([e.lat, e.lng], 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(_map);
+      L.marker([e.lat, e.lng]).addTo(_map);
+    }
+
+    // ----- Calendario -----
+    function eventoCard(ev) {
+      const e = expById(ev.expId);
+      if (!e) return "";
+      return `
+        <button onclick="go('#detail/${e.id}')" class="w-full flex gap-3 items-stretch text-left bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition">
+          <div class="w-16 lg:w-20 bg-brand-50 text-brand-700 grid place-items-center text-center shrink-0">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider">${fechaCorta(ev.fecha).split(" ")[0]}</p>
+              <p class="font-display text-2xl lg:text-3xl leading-none">${fechaCorta(ev.fecha).split(" ")[1]}</p>
+              <p class="text-[10px] mt-1">${ev.hora}</p>
+            </div>
+          </div>
+          <div class="flex-1 py-2 pr-3 flex flex-col justify-between min-w-0">
+            <div>
+              <p class="text-xs text-stone-500">${e.zona}</p>
+              <h3 class="font-display text-base lg:text-lg leading-snug truncate">${e.titulo}</h3>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded-full ${dificultadColor[e.dificultad]}">${e.dificultad}</span>
+              <span class="text-stone-500">${ev.plazas} plazas</span>
+            </div>
+          </div>
+        </button>`;
+    }
+
+    let _calFilter = "todas";
+    function renderCalendar() {
+      const chips = ["todas","baja","media","alta"];
+      const inner = `
+        <header class="px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
+          <h1 class="font-display text-2xl lg:text-4xl">Calendario</h1>
+          <p class="text-sm lg:text-base text-stone-500">Proximas salidas y eventos cerca de ti.</p>
+          <div id="cal-chips" class="mt-3 flex flex-wrap gap-2 text-xs">
+            ${chips.map(f => `
+              <button data-dif="${f}" onclick="setCalFilter('${f}')" class="px-3 py-1.5 rounded-full border transition ${_calFilter===f ? 'bg-brand-600 text-white border-brand-600' : 'border-stone-200 hover:bg-stone-100'}">${f === "todas" ? "Todas" : "Dificultad " + f}</button>`).join("")}
+          </div>
+        </header>
+        <section id="cal-list" class="px-5 lg:px-10 flex-1 pb-6 space-y-6 lg:space-y-10"></section>`;
+      app.innerHTML = shell("calendar", inner);
+      pintarCalendario();
+    }
+    function setCalFilter(f) {
+      _calFilter = f;
+      document.querySelectorAll("#cal-chips [data-dif]").forEach(b => {
+        const on = b.dataset.dif === f;
+        b.classList.toggle("bg-brand-600", on);
+        b.classList.toggle("text-white", on);
+        b.classList.toggle("border-brand-600", on);
+      });
+      pintarCalendario();
+    }
+    function pintarCalendario() {
+      const cont = document.getElementById("cal-list");
+      if (!cont) return;
+      const filtrados = EVENTOS.filter(ev => {
+        if (_calFilter === "todas") return true;
+        return expById(ev.expId)?.dificultad === _calFilter;
+      });
+      const meses = [...new Set(filtrados.map(e => e.mes))];
+      cont.innerHTML = filtrados.length ? meses.map(mes => `
+        <div>
+          <h2 class="font-display text-lg lg:text-2xl mb-3">${mes}</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-5">
+            ${filtrados.filter(ev => ev.mes === mes).map(eventoCard).join("")}
+          </div>
+        </div>`).join("") : `<p class="text-sm text-stone-500 text-center py-8">Sin eventos para este filtro.</p>`;
+    }
+
+    // ----- Mensajes / chat -----
+    function chatRow(m, active) {
+      return `
+        <button onclick="go('#chat/${m.id}')" class="w-full flex items-center gap-3 text-left py-3 px-2 rounded-xl border-b border-stone-100 last:border-0 lg:border-0 ${active ? "lg:bg-brand-50" : "lg:hover:bg-stone-50"}">
+          <img src="https://picsum.photos/seed/${m.seed}/80/80" class="w-12 h-12 rounded-full object-cover shrink-0" alt="" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <p class="font-medium truncate">${m.nombre}</p>
+              <span class="text-[11px] text-stone-400 ml-2 shrink-0">${m.hora}</span>
+            </div>
+            <p class="text-sm text-stone-500 truncate">${m.ultimo}</p>
+          </div>
+          ${m.noLeidos ? `<span class="ml-2 bg-brand-600 text-white text-[10px] font-semibold rounded-full min-w-5 h-5 px-1 grid place-items-center">${m.noLeidos}</span>` : ""}
+        </button>`;
+    }
+
+    function chatPanel(m) {
+      if (!m) {
+        return `
+          <div class="hidden lg:flex flex-1 items-center justify-center text-stone-400 bg-stone-50">
+            <div class="text-center">
+              <p class="font-display text-xl text-stone-500">Selecciona una conversacion</p>
+              <p class="text-sm mt-1">Elige un chat de la lista para verlo aqui.</p>
+            </div>
+          </div>`;
+      }
+      const burbujas = m.hilo.map(b => {
+        const mio = b.de === "yo";
+        return `
+          <div class="flex ${mio ? "justify-end" : "justify-start"}">
+            <div class="${mio ? "bg-brand-600 text-white" : "bg-white text-stone-800 border border-stone-100"} max-w-[75%] px-4 py-2 rounded-2xl text-sm shadow-sm">
+              <p>${b.txt}</p>
+              <p class="${mio ? "text-white/70" : "text-stone-400"} text-[10px] mt-1 text-right">${b.hora}</p>
+            </div>
+          </div>`;
+      }).join("");
+      return `
+        <div class="flex-1 flex flex-col bg-stone-50 min-h-[100dvh] lg:min-h-0">
+          <header class="sticky top-0 bg-white border-b border-stone-100 px-3 py-3 flex items-center gap-3 z-10">
+            <button onclick="go('#messages')" class="w-9 h-9 grid place-items-center text-stone-700 lg:hidden">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-none stroke-current" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <img src="https://picsum.photos/seed/${m.seed}/80/80" class="w-9 h-9 rounded-full object-cover" alt="" />
+            <div class="flex-1 min-w-0">
+              <p class="font-medium truncate">${m.nombre}</p>
+              <p class="text-[11px] text-stone-400">en linea</p>
             </div>
           </header>
-
-          <section class="mt-2">
-            <div class="flex items-center justify-between px-5 mb-2">
-              <h2 class="font-display text-lg">Destacadas</h2>
-              <a class="text-xs text-brand-600">Ver todo</a>
-            </div>
-            <div class="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x px-5 pb-2">
-              ${destacadas.map(cardDestacada).join("")}
-            </div>
-          </section>
-
-          <section class="px-5 mt-6 flex-1">
-            <h2 class="font-display text-lg mb-3">Cerca de ti</h2>
-            <div class="flex flex-col gap-3 pb-6">
-              ${resto.map(cardLista).join("")}
-            </div>
-          </section>
-
-          ${tabBar("home")}
-        </div>`;
-    }
-
-    function renderDetail(id) {
-      const e = EXPERIENCIAS.find(x => x.id === id);
-      if (!e) { go("#home"); return; }
-      app.innerHTML = `
-        <div class="fade-in flex flex-col min-h-[100dvh]">
-          <div class="relative h-72">
-            <img src="${e.imagen}" class="w-full h-full object-cover" alt="" />
-            <button onclick="history.length>1?history.back():go('#home')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow">
-              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M15 18l-6-6 6-6"/></svg>
+          <section class="flex-1 px-4 py-4 space-y-3 overflow-y-auto">${burbujas}</section>
+          <div class="sticky bottom-0 bg-white border-t border-stone-200 px-3 py-3 flex items-center gap-2">
+            <input class="flex-1 bg-stone-100 rounded-full px-4 py-3 text-sm outline-none" placeholder="Escribe un mensaje..." />
+            <button class="w-11 h-11 rounded-full bg-brand-600 text-white grid place-items-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M3 20l18-8L3 4v6l13 2-13 2z"/></svg>
             </button>
-            <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow">
-              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current text-stone-700"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            </button>
-          </div>
-
-          <div class="-mt-6 bg-white rounded-t-3xl relative px-5 pt-6 pb-28 flex-1">
-            <p class="text-xs text-stone-500">${e.zona}</p>
-            <h1 class="font-display text-2xl leading-tight mt-1">${e.titulo}</h1>
-
-            <div class="flex flex-wrap gap-2 mt-4 text-xs">
-              <span class="px-3 py-1 rounded-full ${dificultadColor[e.dificultad]}">Dificultad ${e.dificultad}</span>
-              <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700">${e.duracion_h}h</span>
-              <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700">★ ${e.puntuacion}</span>
-            </div>
-
-            <h2 class="font-display text-lg mt-6 mb-2">Sobre la experiencia</h2>
-            <p class="text-stone-600 text-sm leading-relaxed">${e.descripcion}</p>
-
-            <h2 class="font-display text-lg mt-6 mb-3">Que incluye</h2>
-            <ul class="text-sm text-stone-600 space-y-2">
-              <li class="flex gap-2"><span class="text-brand-600">✓</span> Guia local especializado</li>
-              <li class="flex gap-2"><span class="text-brand-600">✓</span> Equipamiento basico</li>
-              <li class="flex gap-2"><span class="text-brand-600">✓</span> Seguro de actividad</li>
-            </ul>
-          </div>
-
-          <div class="sticky bottom-0 bg-white border-t border-stone-200 px-5 py-4 flex items-center gap-3">
-            <div>
-              <p class="text-xs text-stone-500">desde</p>
-              <p class="font-display text-xl">45 €</p>
-            </div>
-            <button class="ml-auto bg-brand-600 text-white font-semibold rounded-full px-6 py-3 active:scale-[.98] transition">Reservar</button>
           </div>
         </div>`;
     }
 
+    function renderMessages() {
+      const inner = `
+        <div class="flex flex-1 min-h-[100dvh] lg:min-h-0">
+          <div class="w-full lg:w-96 lg:border-r lg:border-stone-200 flex flex-col">
+            <header class="px-5 lg:px-6 pt-8 lg:pt-10 pb-4">
+              <h1 class="font-display text-2xl lg:text-3xl">Mensajes</h1>
+              <div class="mt-3 flex items-center bg-stone-100 rounded-2xl px-4 py-2.5">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 text-stone-400 fill-current"><path d="M10 4a6 6 0 1 1-4.24 10.24L2 18l1.41-1.41 3.59-3.6A6 6 0 0 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+                <input class="bg-transparent outline-none ml-2 flex-1 text-sm placeholder:text-stone-400" placeholder="Buscar conversacion" />
+              </div>
+            </header>
+            <section class="px-3 flex-1 pb-6 overflow-y-auto">
+              ${MENSAJES.map(m => chatRow(m, false)).join("")}
+            </section>
+          </div>
+          ${chatPanel(null)}
+        </div>`;
+      app.innerHTML = shell("messages", inner);
+    }
+
+    function renderChat(id) {
+      const m = MENSAJES.find(x => x.id === id);
+      if (!m) { go("#messages"); return; }
+      const inner = `
+        <div class="flex flex-1 min-h-[100dvh] lg:min-h-0">
+          <div class="hidden lg:flex w-96 border-r border-stone-200 flex-col">
+            <header class="px-6 pt-10 pb-4">
+              <h1 class="font-display text-3xl">Mensajes</h1>
+            </header>
+            <section class="px-3 flex-1 pb-6 overflow-y-auto">
+              ${MENSAJES.map(x => chatRow(x, x.id === m.id)).join("")}
+            </section>
+          </div>
+          ${chatPanel(m)}
+        </div>`;
+      app.innerHTML = shell("messages", inner);
+    }
+
+    // ----- Mapa -----
+    let _mapState = { dif: "todas", q: "" };
+    function renderMap() {
+      const inner = `
+        <header class="px-5 lg:px-10 pt-8 lg:pt-10 pb-3">
+          <h1 class="font-display text-2xl lg:text-4xl">Mapa</h1>
+          <p class="text-sm text-stone-500">Explora todas las experiencias por ubicacion.</p>
+          <div class="mt-3 flex items-center bg-stone-100 rounded-2xl px-4 py-2.5 lg:max-w-xl">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-stone-400 fill-current"><path d="M10 4a6 6 0 1 1-4.24 10.24L2 18l1.41-1.41 3.59-3.6A6 6 0 0 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+            <input id="map-q" value="${_mapState.q}" oninput="setMapQ(this.value)" class="bg-transparent outline-none ml-2 flex-1 text-sm placeholder:text-stone-400" placeholder="Busca zona o titulo..." />
+          </div>
+          <div id="filtros" class="mt-3 flex flex-wrap gap-2 text-xs">
+            ${["todas","baja","media","alta"].map(f => `
+              <button data-filter="${f}" onclick="setMapDif('${f}')" class="px-3 py-1.5 rounded-full border transition ${_mapState.dif===f?'bg-brand-600 text-white border-brand-600':'border-stone-200 hover:bg-stone-100'}">${f === "todas" ? "Todas" : "Dificultad " + f}</button>`).join("")}
+          </div>
+        </header>
+        <div class="flex-1 px-0 lg:px-10 pb-0 lg:pb-6">
+          <div id="map" class="w-full h-[calc(100dvh-280px)] lg:h-[calc(100dvh-220px)] lg:rounded-2xl overflow-hidden border-y lg:border border-stone-200"></div>
+        </div>`;
+      app.innerHTML = shell("map", inner);
+
+      teardownMap();
+      _map = L.map("map").setView([40.4, -3.7], 5);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+      }).addTo(_map);
+      _mapMarkers = [];
+      EXPERIENCIAS.forEach(e => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="leaflet-marker-pin" data-dif="${e.dificultad}" style="width:30px;height:30px;border-radius:50% 50% 50% 0;background:${e.dificultad==='alta'?'#ea580c':e.dificultad==='media'?'#b89968':'#3f8a4a'};transform:rotate(-45deg);box-shadow:0 4px 10px rgba(0,0,0,.25);border:2px solid white;"></div>`,
+          iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+        const m = L.marker([e.lat, e.lng], { icon }).addTo(_map);
+        m.bindPopup(`
+          <div style="min-width:180px">
+            <strong style="font-family:Fraunces,serif;font-size:15px">${e.titulo}</strong>
+            <div style="font-size:12px;color:#78716c;margin-top:2px">${e.zona} · ★ ${e.puntuacion}</div>
+            <a href="#detail/${e.id}" style="display:inline-block;margin-top:8px;color:#2f6b39;font-weight:600;font-size:13px">Ver detalle →</a>
+          </div>`);
+        _mapMarkers.push({ marker: m, exp: e });
+      });
+      aplicarFiltrosMapa();
+    }
+
+    let _mapMarkers = [];
+    function setMapDif(f) {
+      _mapState.dif = f;
+      document.querySelectorAll("#filtros [data-filter]").forEach(b => {
+        const on = b.dataset.filter === f;
+        b.classList.toggle("bg-brand-600", on);
+        b.classList.toggle("text-white", on);
+        b.classList.toggle("border-brand-600", on);
+      });
+      aplicarFiltrosMapa();
+    }
+    function setMapQ(v) { _mapState.q = v; aplicarFiltrosMapa(); }
+    function aplicarFiltrosMapa() {
+      if (!_map) return;
+      const t = _mapState.q.trim().toLowerCase();
+      const visibles = [];
+      _mapMarkers.forEach(({ marker, exp }) => {
+        const matchD = _mapState.dif === "todas" || exp.dificultad === _mapState.dif;
+        const matchQ = !t || exp.titulo.toLowerCase().includes(t) || exp.zona.toLowerCase().includes(t);
+        const ok = matchD && matchQ;
+        if (ok) { marker.addTo(_map); visibles.push(marker); }
+        else _map.removeLayer(marker);
+      });
+      if (t && visibles.length) {
+        const group = L.featureGroup(visibles);
+        _map.fitBounds(group.getBounds().pad(0.3));
+      }
+    }
+
+    // ----- Favoritas -----
+    function renderFavorites() {
+      const ids = Favs.get();
+      const items = EXPERIENCIAS.filter(e => ids.includes(e.id));
+      const inner = `
+        <header class="px-5 lg:px-10 pt-8 lg:pt-10 pb-4 flex items-center gap-3">
+          <button onclick="go('#profile')" class="lg:hidden w-9 h-9 grid place-items-center text-stone-700">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-none stroke-current" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div>
+            <h1 class="font-display text-2xl lg:text-4xl">Favoritas</h1>
+            <p class="text-sm text-stone-500">${items.length} experiencia${items.length === 1 ? "" : "s"} guardada${items.length === 1 ? "" : "s"}.</p>
+          </div>
+        </header>
+        <section class="px-5 lg:px-10 flex-1 pb-6">
+          ${items.length
+            ? `<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-5">${items.map(cardLista).join("")}</div>`
+            : `<div class="text-center text-stone-500 py-16">
+                 <p class="font-display text-xl mb-2">Aun no tienes favoritas</p>
+                 <p class="text-sm">Pulsa el corazon en cualquier experiencia para guardarla aqui.</p>
+                 <button onclick="go('#home')" class="mt-6 bg-brand-600 text-white font-semibold rounded-full px-6 py-2.5">Explorar</button>
+               </div>`}
+        </section>`;
+      app.innerHTML = shell("profile", inner);
+    }
+
+    // ----- Perfil -----
+    function renderProfile() {
+      const s = PERFIL.stats;
+      const favs = Favs.get().length;
+      const inner = `
+        <header class="relative h-44 lg:h-64 bg-brand-600">
+          <img src="https://picsum.photos/seed/profile-bg/1600/600" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="" />
+          <div class="absolute inset-0 bg-gradient-to-b from-transparent to-brand-700/60"></div>
+        </header>
+        <div class="-mt-16 px-5 lg:px-10 lg:max-w-5xl lg:mx-auto w-full">
+          <div class="flex items-end gap-4 lg:gap-6">
+            <img src="https://picsum.photos/seed/${PERFIL.avatarSeed}/240/240" class="w-24 h-24 lg:w-32 lg:h-32 rounded-full border-4 border-white object-cover shadow" alt="" />
+            <div class="pb-2">
+              <h1 class="font-display text-2xl lg:text-4xl leading-tight">${PERFIL.nombre}</h1>
+              <p class="text-sm lg:text-base text-stone-500">${PERFIL.email}</p>
+            </div>
+            <button class="hidden lg:inline-flex ml-auto mb-2 bg-brand-600 text-white text-sm font-semibold rounded-full px-5 py-2 hover:bg-brand-700 transition">Editar perfil</button>
+          </div>
+          <p class="mt-4 text-sm lg:text-base text-stone-600 max-w-2xl">${PERFIL.bio}</p>
+
+          <div class="mt-5 grid grid-cols-3 bg-white rounded-2xl shadow-sm overflow-hidden text-center lg:max-w-xl">
+            <div class="py-4">
+              <p class="font-display text-xl lg:text-2xl">${s.reservas}</p>
+              <p class="text-xs text-stone-500">Reservas</p>
+            </div>
+            <button onclick="go('#favorites')" class="py-4 border-x border-stone-100 hover:bg-stone-50 transition">
+              <p class="font-display text-xl lg:text-2xl">${favs}</p>
+              <p class="text-xs text-stone-500">Favoritas</p>
+            </button>
+            <div class="py-4">
+              <p class="font-display text-xl lg:text-2xl">${s.resenas}</p>
+              <p class="text-xs text-stone-500">Resenas</p>
+            </div>
+          </div>
+
+          ${PERFIL.publicadas?.length ? `
+            <section class="mt-8 lg:max-w-3xl">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-lg lg:text-xl">Mis experiencias publicadas</h2>
+                <button class="text-xs text-brand-600">Nueva</button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                ${PERFIL.publicadas.map(id => expById(id)).filter(Boolean).map(cardLista).join("")}
+              </div>
+            </section>` : ""}
+
+          <div class="mt-8 bg-white rounded-2xl shadow-sm divide-y divide-stone-100 lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-px lg:bg-stone-100 lg:overflow-hidden lg:max-w-3xl">
+            ${[
+              ["Mis reservas",   "M5 7h14M5 12h14M5 17h14",        null],
+              ["Favoritas",      "M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z", "#favorites"],
+              ["Notificaciones", "M15 17h5l-1.4-1.4A7 7 0 0 0 19 11V8a7 7 0 0 0-14 0v3a7 7 0 0 0 .4 4.6L4 17h5m6 0a3 3 0 1 1-6 0", null],
+              ["Privacidad",     "M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6l8-4z", null],
+              ["Ayuda",          "M12 18h.01M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2-3 4", null],
+              ["Cerrar sesion",  "M16 17l5-5-5-5M21 12H9M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7", "#welcome"]
+            ].map(([label, d, target]) => `
+              <button ${target ? `onclick="go('${target}')"` : ""} class="w-full flex items-center gap-3 px-4 py-3.5 text-left bg-white hover:bg-stone-50 transition">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 fill-none stroke-current text-stone-500" stroke-width="2"><path d="${d}"/></svg>
+                <span class="text-sm">${label}</span>
+                <svg viewBox="0 0 24 24" class="w-4 h-4 ml-auto fill-none stroke-current text-stone-300" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+              </button>`).join("")}
+          </div>
+
+          <p class="text-center lg:text-left text-xs text-stone-400 mt-6 mb-24">Travelguia · v0.1 mockup</p>
+        </div>`;
+      app.innerHTML = shell("profile", inner);
+    }
+
+    // ----- Router -----
     function router() {
+      teardownMap();
       const h = location.hash || "#welcome";
-      if (h === "#welcome") return renderWelcome();
-      if (h === "#home")    return renderHome();
+      if (h === "#welcome")   return renderWelcome();
+      if (h.startsWith("#onboarding")) return renderOnboarding(h.split("/")[1] || 0);
+      if (h === "#login")     return renderAuth("login");
+      if (h === "#register")  return renderAuth("register");
+      if (h === "#home")      return renderHome();
+      if (h === "#map")       return renderMap();
+      if (h === "#calendar")  return renderCalendar();
+      if (h === "#messages")  return renderMessages();
+      if (h === "#favorites") return renderFavorites();
+      if (h === "#profile")   return renderProfile();
       if (h.startsWith("#detail/")) return renderDetail(h.split("/")[1]);
-      // tabs aun no implementadas: las llevamos a home
-      if (["#calendar","#messages","#profile"].includes(h)) return renderHome();
+      if (h.startsWith("#chat/"))   return renderChat(h.split("/")[1]);
       renderWelcome();
     }
 
