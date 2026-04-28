@@ -1,0 +1,82 @@
+[
+  {
+    "id": "exp-001",
+    "titulo": "Sendero del Cares",
+    "zona": "Picos de Europa",
+    "dificultad": "media",
+    "duracion_h": 6,
+    "puntuacion": 4.7,
+    "descripcion": "Garganta espectacular tallada por el rio Cares entre Asturias y Leon. Caminata lineal por veredas excavadas en roca con vistas verticales.",
+    "imagen": "https://picsum.photos/seed/cares/800/600"
+  },
+  {
+    "id": "exp-002",
+    "titulo": "Travesia Pirineos en bici",
+    "zona": "Pirineos",
+    "dificultad": "alta",
+    "duracion_h": 30,
+    "puntuacion": 4.5,
+    "descripcion": "Tres etapas en bicicleta de montana cruzando puertos legendarios. Para ciclistas con experiencia y buena forma fisica.",
+    "imagen": "https://picsum.photos/seed/pirineos/800/600"
+  },
+  {
+    "id": "exp-003",
+    "titulo": "Avistamiento de aves en Donana",
+    "zona": "Andalucia",
+    "dificultad": "baja",
+    "duracion_h": 4,
+    "puntuacion": 4.8,
+    "descripcion": "Recorrido guiado por las marismas con un ornitologo local. Ideal para familias y principiantes interesados en fauna.",
+    "imagen": "https://picsum.photos/seed/donana/800/600"
+  },
+  {
+    "id": "exp-004",
+    "titulo": "Kayak en Costa Brava",
+    "zona": "Cataluna",
+    "dificultad": "media",
+    "duracion_h": 3,
+    "puntuacion": 4.4,
+    "descripcion": "Ruta en kayak entre calas escondidas y cuevas marinas. Incluye parada para snorkel en aguas cristalinas.",
+    "imagen": "https://picsum.photos/seed/costabrava/800/600"
+  },
+  {
+    "id": "exp-005",
+    "titulo": "Noche de estrellas en Gredos",
+    "zona": "Sierra de Gredos",
+    "dificultad": "baja",
+    "duracion_h": 3,
+    "puntuacion": 4.6,
+    "descripcion": "Observacion astronomica con telescopio en uno de los cielos mas oscuros de Espana. Mantas y chocolate caliente incluidos.",
+    "imagen": "https://picsum.photos/seed/gredos/800/600"
+  },
+  {
+    "id": "exp-006",
+    "titulo": "Volcanes de Lanzarote a pie",
+    "zona": "Canarias",
+    "dificultad": "media",
+    "duracion_h": 5,
+    "puntuacion": 4.5,
+    "descripcion": "Travesia por la ruta de los volcanes con un geologo. Paisajes lunares y explicacion de la formacion de la isla.",
+    "imagen": "https://picsum.photos/seed/lanzarote/800/600"
+  },
+  {
+    "id": "exp-007",
+    "titulo": "Bosque de secuoyas de Cabezon",
+    "zona": "Cantabria",
+    "dificultad": "baja",
+    "duracion_h": 2,
+    "puntuacion": 4.3,
+    "descripcion": "Paseo corto entre secuoyas centenarias plantadas en los anos 40. Perfecto como escapada de medio dia.",
+    "imagen": "https://picsum.photos/seed/secuoyas/800/600"
+  },
+  {
+    "id": "exp-008",
+    "titulo": "Barranquismo en Sierra de Guara",
+    "zona": "Aragon",
+    "dificultad": "alta",
+    "duracion_h": 7,
+    "puntuacion": 4.9,
+    "descripcion": "Descenso de canon con saltos, rapeles y toboganes naturales. Equipo y guia incluidos. Requiere saber nadar.",
+    "imagen": "https://picsum.photos/seed/guara/800/600"
+  }
+]

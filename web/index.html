@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Travelguia — mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  "#f1f7f1",
+              100: "#dcebdc",
+              500: "#3f8a4a",
+              600: "#2f6b39",
+              700: "#234f2a",
+              900: "#13301a"
+            },
+            sand: {
+              50:  "#faf7f1",
+              100: "#f1ebdd",
+              500: "#b89968",
+              700: "#7a6440"
+            }
+          },
+          fontFamily: {
+            display: ['"Fraunces"', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f6f4ef; }
+    .phone {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: #fff;
+      box-shadow: 0 0 60px rgba(0,0,0,.08);
+      position: relative;
+      overflow-x: hidden;
+    }
+    .scroll-snap-x { scroll-snap-type: x mandatory; }
+    .scroll-snap-x > * { scroll-snap-align: start; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fade .25s ease-out; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <div id="app" class="phone"></div>
+
+  <script>
+    // Datos espejo de mcp_server/data/experiencias.json (mockup standalone).
+    const EXPERIENCIAS = [
+      {id:"exp-001",titulo:"Sendero del Cares",zona:"Picos de Europa",dificultad:"media",duracion_h:6,puntuacion:4.7,descripcion:"Garganta espectacular tallada por el rio Cares entre Asturias y Leon. Caminata lineal por veredas excavadas en roca con vistas verticales.",imagen:"https://picsum.photos/seed/cares/800/600"},
+      {id:"exp-002",titulo:"Travesia Pirineos en bici",zona:"Pirineos",dificultad:"alta",duracion_h:30,puntuacion:4.5,descripcion:"Tres etapas en bicicleta de montana cruzando puertos legendarios. Para ciclistas con experiencia y buena forma fisica.",imagen:"https://picsum.photos/seed/pirineos/800/600"},
+      {id:"exp-003",titulo:"Avistamiento de aves en Donana",zona:"Andalucia",dificultad:"baja",duracion_h:4,puntuacion:4.8,descripcion:"Recorrido guiado por las marismas con un ornitologo local. Ideal para familias y principiantes interesados en fauna.",imagen:"https://picsum.photos/seed/donana/800/600"},
+      {id:"exp-004",titulo:"Kayak en Costa Brava",zona:"Cataluna",dificultad:"media",duracion_h:3,puntuacion:4.4,descripcion:"Ruta en kayak entre calas escondidas y cuevas marinas. Incluye parada para snorkel en aguas cristalinas.",imagen:"https://picsum.photos/seed/costabrava/800/600"},
+      {id:"exp-005",titulo:"Noche de estrellas en Gredos",zona:"Sierra de Gredos",dificultad:"baja",duracion_h:3,puntuacion:4.6,descripcion:"Observacion astronomica con telescopio en uno de los cielos mas oscuros de Espana. Mantas y chocolate caliente incluidos.",imagen:"https://picsum.photos/seed/gredos/800/600"},
+      {id:"exp-006",titulo:"Volcanes de Lanzarote a pie",zona:"Canarias",dificultad:"media",duracion_h:5,puntuacion:4.5,descripcion:"Travesia por la ruta de los volcanes con un geologo. Paisajes lunares y explicacion de la formacion de la isla.",imagen:"https://picsum.photos/seed/lanzarote/800/600"},
+      {id:"exp-007",titulo:"Bosque de secuoyas de Cabezon",zona:"Cantabria",dificultad:"baja",duracion_h:2,puntuacion:4.3,descripcion:"Paseo corto entre secuoyas centenarias plantadas en los anos 40. Perfecto como escapada de medio dia.",imagen:"https://picsum.photos/seed/secuoyas/800/600"},
+      {id:"exp-008",titulo:"Barranquismo en Sierra de Guara",zona:"Aragon",dificultad:"alta",duracion_h:7,puntuacion:4.9,descripcion:"Descenso de canon con saltos, rapeles y toboganes naturales. Equipo y guia incluidos. Requiere saber nadar.",imagen:"https://picsum.photos/seed/guara/800/600"}
+    ];
+
+    const dificultadColor = {
+      baja:  "bg-brand-100 text-brand-700",
+      media: "bg-sand-100 text-sand-700",
+      alta:  "bg-orange-100 text-orange-700"
+    };
+
+    const app = document.getElementById("app");
+
+    function go(hash) { location.hash = hash; }
+
+    function tabBar(active) {
+      const items = [
+        ["home",     "Inicio",    "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
+        ["calendar", "Calendario","M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"],
+        ["messages", "Mensajes",  "M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8l-4 4V6a1 1 0 0 1 1-1z"],
+        ["profile",  "Perfil",    "M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 6v1h16v-1c0-4-4-6-8-6z"]
+      ];
+      return `
+      <nav class="sticky bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 text-xs">
+        ${items.map(([k,label,d]) => `
+          <button onclick="go('#${k}')" class="py-3 flex flex-col items-center gap-1 ${active===k?'text-brand-600':'text-stone-500'}">
+            <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current"><path d="${d}"/></svg>
+            <span>${label}</span>
+          </button>`).join("")}
+      </nav>`;
+    }
+
+    function renderWelcome() {
+      app.innerHTML = `
+        <section class="fade-in relative h-[100dvh]">
+          <img src="https://picsum.photos/seed/welcome-travelguia/900/1600"
+               class="absolute inset-0 w-full h-full object-cover" alt="" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/80"></div>
+          <div class="relative h-full flex flex-col justify-end p-7 text-white">
+            <p class="uppercase tracking-[0.25em] text-xs text-white/80 mb-3">Travelguia</p>
+            <h1 class="font-display text-5xl leading-tight mb-3">Naturaleza<br/>cerca de ti.</h1>
+            <p class="text-white/85 mb-8 max-w-xs">Descubre rutas, eventos y guias locales para escapadas autenticas.</p>
+            <button onclick="go('#home')" class="bg-white text-brand-700 font-semibold rounded-full py-4 mb-3 active:scale-[.98] transition">Empezar</button>
+            <button onclick="go('#home')" class="text-white/90 text-sm py-2">Ya tengo cuenta</button>
+          </div>
+        </section>`;
+    }
+
+    function cardDestacada(e) {
+      return `
+        <button onclick="go('#detail/${e.id}')" class="snap-start min-w-[260px] w-[260px] text-left rounded-2xl overflow-hidden shadow-sm bg-white">
+          <div class="relative h-40">
+            <img src="${e.imagen}" class="w-full h-full object-cover" alt="" />
+            <span class="absolute top-3 left-3 bg-white/90 text-xs font-medium px-2 py-1 rounded-full">★ ${e.puntuacion}</span>
+          </div>
+          <div class="p-3">
+            <p class="text-xs text-stone-500">${e.zona}</p>
+            <h3 class="font-display text-lg leading-snug">${e.titulo}</h3>
+          </div>
+        </button>`;
+    }
+
+    function cardLista(e) {
+      return `
+        <button onclick="go('#detail/${e.id}')" class="w-full flex gap-3 text-left bg-white rounded-2xl overflow-hidden shadow-sm">
+          <img src="${e.imagen}" class="w-28 h-28 object-cover" alt="" />
+          <div class="flex-1 py-2 pr-2 flex flex-col justify-between">
+            <div>
+              <p class="text-xs text-stone-500">${e.zona}</p>
+              <h3 class="font-display text-base leading-snug">${e.titulo}</h3>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded-full ${dificultadColor[e.dificultad]}">${e.dificultad}</span>
+              <span class="text-stone-500">${e.duracion_h}h</span>
+              <span class="ml-auto text-stone-700 font-medium">★ ${e.puntuacion}</span>
+            </div>
+          </div>
+        </button>`;
+    }
+
+    function renderHome() {
+      const destacadas = EXPERIENCIAS.filter(e => e.puntuacion >= 4.6);
+      const resto = EXPERIENCIAS;
+      app.innerHTML = `
+        <div class="fade-in flex flex-col min-h-[100dvh]">
+          <header class="px-5 pt-8 pb-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs text-stone-500">Hola, viajero</p>
+                <h1 class="font-display text-2xl">Donde vamos hoy?</h1>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 grid place-items-center font-semibold">A</div>
+            </div>
+            <div class="mt-4 flex items-center bg-stone-100 rounded-2xl px-4 py-3">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-stone-400 fill-current"><path d="M10 4a6 6 0 1 1-4.24 10.24L2 18l1.41-1.41 3.59-3.6A6 6 0 0 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+              <input class="bg-transparent outline-none ml-2 flex-1 text-sm placeholder:text-stone-400" placeholder="Busca zona, actividad..." />
+            </div>
+          </header>
+
+          <section class="mt-2">
+            <div class="flex items-center justify-between px-5 mb-2">
+              <h2 class="font-display text-lg">Destacadas</h2>
+              <a class="text-xs text-brand-600">Ver todo</a>
+            </div>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x px-5 pb-2">
+              ${destacadas.map(cardDestacada).join("")}
+            </div>
+          </section>
+
+          <section class="px-5 mt-6 flex-1">
+            <h2 class="font-display text-lg mb-3">Cerca de ti</h2>
+            <div class="flex flex-col gap-3 pb-6">
+              ${resto.map(cardLista).join("")}
+            </div>
+          </section>
+
+          ${tabBar("home")}
+        </div>`;
+    }
+
+    function renderDetail(id) {
+      const e = EXPERIENCIAS.find(x => x.id === id);
+      if (!e) { go("#home"); return; }
+      app.innerHTML = `
+        <div class="fade-in flex flex-col min-h-[100dvh]">
+          <div class="relative h-72">
+            <img src="${e.imagen}" class="w-full h-full object-cover" alt="" />
+            <button onclick="history.length>1?history.back():go('#home')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current text-stone-700"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+
+          <div class="-mt-6 bg-white rounded-t-3xl relative px-5 pt-6 pb-28 flex-1">
+            <p class="text-xs text-stone-500">${e.zona}</p>
+            <h1 class="font-display text-2xl leading-tight mt-1">${e.titulo}</h1>
+
+            <div class="flex flex-wrap gap-2 mt-4 text-xs">
+              <span class="px-3 py-1 rounded-full ${dificultadColor[e.dificultad]}">Dificultad ${e.dificultad}</span>
+              <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700">${e.duracion_h}h</span>
+              <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700">★ ${e.puntuacion}</span>
+            </div>
+
+            <h2 class="font-display text-lg mt-6 mb-2">Sobre la experiencia</h2>
+            <p class="text-stone-600 text-sm leading-relaxed">${e.descripcion}</p>
+
+            <h2 class="font-display text-lg mt-6 mb-3">Que incluye</h2>
+            <ul class="text-sm text-stone-600 space-y-2">
+              <li class="flex gap-2"><span class="text-brand-600">✓</span> Guia local especializado</li>
+              <li class="flex gap-2"><span class="text-brand-600">✓</span> Equipamiento basico</li>
+              <li class="flex gap-2"><span class="text-brand-600">✓</span> Seguro de actividad</li>
+            </ul>
+          </div>
+
+          <div class="sticky bottom-0 bg-white border-t border-stone-200 px-5 py-4 flex items-center gap-3">
+            <div>
+              <p class="text-xs text-stone-500">desde</p>
+              <p class="font-display text-xl">45 €</p>
+            </div>
+            <button class="ml-auto bg-brand-600 text-white font-semibold rounded-full px-6 py-3 active:scale-[.98] transition">Reservar</button>
+          </div>
+        </div>`;
+    }
+
+    function router() {
+      const h = location.hash || "#welcome";
+      if (h === "#welcome") return renderWelcome();
+      if (h === "#home")    return renderHome();
+      if (h.startsWith("#detail/")) return renderDetail(h.split("/")[1]);
+      // tabs aun no implementadas: las llevamos a home
+      if (["#calendar","#messages","#profile"].includes(h)) return renderHome();
+      renderWelcome();
+    }
+
+    addEventListener("hashchange", router);
+    router();
+  </script>
+</body>
+</html>
