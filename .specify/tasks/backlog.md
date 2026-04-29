@@ -8,8 +8,8 @@ Estado: `todo` | `doing` | `done` | `blocked`.
 
 ## Fase 0 — Cimientos
 
-- **T-001** `todo` — Crear estructura monorepo `apps/api`, `apps/mobile`, `packages/schemas` con READMEs vacíos por app.
-- **T-002** `todo` — `apps/api`: scaffold FastAPI con `/health`, `pyproject.toml`, ruff + mypy + pytest configurados.
+- **T-001** `done` — Crear estructura monorepo `apps/api`, `apps/mobile`, `packages/schemas` con READMEs vacíos por app.
+- **T-002** `done` — `apps/api`: scaffold FastAPI con `/health`, `pyproject.toml`, ruff + mypy + pytest configurados.
 - **T-003** `todo` — `apps/api`: Dockerfile multi-stage, `docker-compose.yml` con Postgres 16 + PostGIS.
 - **T-004** `todo` — `apps/api`: Alembic inicializado, primera migración vacía, comando documentado.
 - **T-005** `todo` — `apps/mobile`: scaffold Expo + Expo Router con pantalla "Hello" y eslint+tsc.
